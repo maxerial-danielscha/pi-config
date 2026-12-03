@@ -20,4 +20,22 @@ Open a new terminal so `pi` is on PATH. Run `pi`, complete `/login` separately o
 
 `pi-subagents` supplies asynchronous background agent jobs and built-in scout, worker, reviewer, researcher and oracle roles; `pi-config/tester.md` adds focused test execution. `pi-web-access` adds search and page retrieval; `@probabl/pi-ask-user-question` adds interactive questions. Pi saves complete sessions; early compaction changes only what is sent to the model, not the stored transcript. A single large turn can still cross 100k before compaction runs.
 
+## Update
+
+Clone this public repository once on each Linux host, then use the same command there for every update:
+
+```bash
+git clone https://github.com/maxerial-danielscha/pi-config.git ~/pi-config
+bash ~/pi-config/install.sh
+# Later:
+bash ~/pi-config/update.sh
+```
+
+`update.sh` fast-forwards the checkout and runs the pinned installer; local changes that conflict with the update stop the pull rather than being overwritten. On native Windows:
+
+```powershell
+git -C "$HOME\pi-config" pull --ff-only
+powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\pi-config\install.ps1"
+```
+
 These scripts are idempotent, pin package versions, and do not install Node.js. For remote Linux, install Node.js 22.19+ in the user's environment first, then clone this repository and run `bash install.sh`. Review third-party extension source before upgrading pins or granting project trust; Pi extensions run with your account's permissions.
