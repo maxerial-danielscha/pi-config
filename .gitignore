@@ -1,0 +1,6 @@
+# Never publish credentials or local sessions.
+.pi/
+auth.json
+.env
+*.log
+node_modules/
