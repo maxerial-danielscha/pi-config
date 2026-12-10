@@ -20,6 +20,10 @@ Open a new terminal so `pi` is on PATH. Run `pi`, complete `/login` separately o
 
 `pi-subagents` supplies asynchronous background agent jobs and built-in scout, worker, reviewer, researcher and oracle roles; `pi-config/tester.md` adds focused test execution. `pi-web-access` adds search and page retrieval; `@probabl/pi-ask-user-question` adds interactive questions. Pi saves complete sessions; early compaction changes only what is sent to the model, not the stored transcript. A single large turn can still cross 100k before compaction runs.
 
+## Parallel work
+
+Run `/parallel-work <task>` in Pi to delegate work in a new Git worktree, a separate copy of the checkout. Pi asks about unresolved requirements before implementation. It reviews the changes before committing them. It removes the worktree after a merge or after it opens a pull request.
+
 ## Update
 
 Clone this public repository once on each Linux host, then use the same command there for every update:

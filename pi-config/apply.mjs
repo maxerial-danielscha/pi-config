@@ -44,6 +44,7 @@ settings.subagents = {
 for (const [file, destination] of [
   ["tokyo-night-border.json", join(agentDir, "themes", "tokyo-night-border.json")],
   ["tester.md", join(agentDir, "agents", "tester.md")],
+  ["parallel-work.md", join(agentDir, "prompts", "parallel-work.md")],
   ["compact-at-85k.ts", join(agentDir, "extensions", "compact-at-85k.ts")],
 ]) {
   mkdirSync(dirname(destination), { recursive: true });
