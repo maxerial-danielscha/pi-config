@@ -1,10 +1,10 @@
 # pi-config
 
-A personal, reproducible [Pi](https://pi.dev/) setup for Windows, WSL and Linux hosts. Installs Pi 1.7.0, pinned subagents, web search and a question tool; configures Tokyo Night with transparent panels, fresh delegated contexts and an 85k-token early-compaction guard.
+A personal, reproducible [Pi](https://pi.dev/) setup for Windows, WSL and Linux hosts. Installs the current Pi release, pinned subagents, web search and a question tool; configures Tokyo Night with transparent panels, fresh delegated contexts and an 85k-token early-compaction guard.
 
 ## Install
 
-Requires Node.js 22.19+ and npm **in the target OS**. The scripts install to the current user's `~/.local` and modify only the named settings/resources under `~/.pi/agent/`; other settings and credentials are retained.
+Run the script in an interactive terminal on the target OS. It runs [Pi’s official installer](https://docs.pi.dev/latest/quickstart) to install a copy that can update itself. If the installer finds Pi from an older version of this setup, choose **Migrate Pi to a managed installation**. If prompted, accept the offers to install Node.js and npm and to add Pi to PATH. On Linux, decline the offer to start Pi so this script can finish the setup first. The setup keeps your existing credentials and unrelated Pi settings.
 
 ```bash
 # Linux, WSL, or SSH host
@@ -12,7 +12,7 @@ bash install.sh
 ```
 
 ```powershell
-# Native Windows: run in Windows Terminal with Git for Windows installed
+# Native Windows: run in Windows Terminal
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
@@ -31,11 +31,11 @@ bash ~/pi-config/install.sh
 bash ~/pi-config/update.sh
 ```
 
-`update.sh` fast-forwards the checkout and runs the pinned installer; local changes that conflict with the update stop the pull rather than being overwritten. On native Windows:
+`update.sh` pulls the latest changes and runs the installer again. If local changes conflict with the update, the pull stops without overwriting them. On native Windows:
 
 ```powershell
 git -C "$HOME\pi-config" pull --ff-only
 powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\pi-config\install.ps1"
 ```
 
-These scripts are idempotent, pin package versions, and do not install Node.js. For remote Linux, install Node.js 22.19+ in the user's environment first, then clone this repository and run `bash install.sh`. Review third-party extension source before upgrading pins or granting project trust; Pi extensions run with your account's permissions.
+Pi itself is not pinned. Run `pi update` if you only want to update Pi. The setup scripts still install fixed versions of the Pi packages. Review third-party extension code before you change those versions or grant project trust. Extensions run with your account’s permissions.

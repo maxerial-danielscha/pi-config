@@ -2,25 +2,28 @@
 set -euo pipefail
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-prefix="$HOME/.local"
+agent_dir="${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}"
+node_bin="${XDG_DATA_HOME:-$HOME/.local/share}/pi-node/current/bin"
 
-command -v node >/dev/null || { echo 'Install Node.js >=22.19 before running this script.' >&2; exit 1; }
-node -e 'const [major, minor] = process.versions.node.split(".").map(Number); if (major < 22 || (major === 22 && minor < 19)) { console.error("Node.js >=22.19 required"); process.exit(1); }'
-command -v npm >/dev/null || { echo 'npm is required.' >&2; exit 1; }
+# Let the official installer find a standalone runtime or a legacy Pi from this repo.
+[[ ! -x "$node_bin/node" ]] || export PATH="$node_bin:$PATH"
+[[ ! -x "$HOME/.local/bin/pi" ]] || export PATH="$PATH:$HOME/.local/bin"
+installer="$(mktemp)"
+trap 'rm -f -- "$installer"' EXIT
+curl -fsSL https://pi.dev/install.sh -o "$installer"
+sh "$installer"
 
-pi="$prefix/bin/pi"
-if [[ ! -x "$pi" ]] || [[ "$("$pi" --version 2>/dev/null)" != "1.7.0" ]]; then
-  npm install --global --prefix "$prefix" --ignore-scripts @earendil-works/pi-coding-agent@1.7.0
+# Use the managed launcher directly. Do not fall back to an old npm shim on PATH.
+pi="$agent_dir/bin/pi"
+if [[ ! -x "$pi" || ! -f "$agent_dir/install/managed-install.json" ]]; then
+  echo 'Managed Pi was not found. Run the installer again and accept the install or migration.' >&2
+  exit 1
 fi
+[[ ! -x "$node_bin/node" ]] || export PATH="$node_bin:$PATH"
+"$pi" --version
 "$pi" install npm:pi-subagents@0.90.0
 "$pi" install npm:pi-web-access@0.48.0
 "$pi" install npm:@probabl/pi-ask-user-question@0.2.2
 node "$script_dir/pi-config/apply.mjs"
 
-# Make a user-prefix npm install available in later login shells, including SSH.
-if ! grep -Fq '# pi-harness path' "$HOME/.profile" 2>/dev/null; then
-  printf '\n# pi-harness path\nexport PATH="$HOME/.local/bin:$PATH"\n' >> "$HOME/.profile"
-fi
-export PATH="$prefix/bin:$PATH"
-"$pi" --version
 printf 'Run pi, then /login in this Linux environment to select a provider.\n'

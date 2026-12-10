@@ -1,29 +1,39 @@
 $ErrorActionPreference = 'Stop'
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$prefix = Join-Path $HOME '.local'
+$managedDir = Join-Path ([Environment]::GetFolderPath('UserProfile')) '.pi\agent'
+$nodeDir = Join-Path $env:LOCALAPPDATA 'pi-node\current'
+$legacyDir = Join-Path $HOME '.local'
 
-if (-not (Get-Command node.exe -ErrorAction SilentlyContinue)) { throw 'Install Node.js >=22.19 before running this script.' }
-$nodeVersion = [version]((& node.exe --version).TrimStart('v'))
-if ($nodeVersion -lt [version]'22.19') { throw 'Node.js >=22.19 required.' }
-if (-not (Get-Command npm.cmd -ErrorAction SilentlyContinue)) { throw 'npm is required.' }
-
-$pi = Join-Path $prefix 'pi.cmd'
-if (-not (Test-Path -LiteralPath $pi) -or (& $pi --version) -ne '1.7.0') {
-    & npm.cmd install --global --prefix $prefix --ignore-scripts '@earendil-works/pi-coding-agent@1.7.0'
+# Let the official installer find a standalone runtime or a legacy Pi from this repo.
+if (Test-Path -LiteralPath (Join-Path $nodeDir 'node.exe')) { $env:Path = "$nodeDir;$env:Path" }
+if (Test-Path -LiteralPath (Join-Path $legacyDir 'pi.cmd')) { $env:Path = "$env:Path;$legacyDir" }
+$installer = Join-Path ([IO.Path]::GetTempPath()) "pi-install-$([guid]::NewGuid()).ps1"
+try {
+    Invoke-WebRequest -UseBasicParsing -Uri 'https://pi.dev/install.ps1' -OutFile $installer
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $installer
     if ($LASTEXITCODE -ne 0) { throw 'Pi installation failed.' }
+} finally {
+    Remove-Item -LiteralPath $installer -ErrorAction SilentlyContinue
 }
-foreach ($package in @('npm:pi-subagents@0.90.0', 'npm:pi-web-access@0.48.0', 'npm:@probabl/pi-ask-user-question@0.2.2')) {
+
+# Use the managed launcher directly. Do not fall back to an old npm shim on PATH.
+$pi = Join-Path $managedDir 'bin\pi.cmd'
+$marker = Join-Path $managedDir 'install\managed-install.json'
+if (-not (Test-Path -LiteralPath $pi -PathType Leaf) -or -not (Test-Path -LiteralPath $marker -PathType Leaf)) {
+    throw 'Managed Pi was not found. Run the installer again and accept the install or migration.'
+}
+if (Test-Path -LiteralPath (Join-Path $nodeDir 'node.exe')) { $env:Path = "$nodeDir;$env:Path" }
+& $pi --version
+if ($LASTEXITCODE -ne 0) { throw 'Pi did not start.' }
+foreach ($package in @(
+    'npm:pi-subagents@0.90.0'
+    'npm:pi-web-access@0.48.0'
+    'npm:@probabl/pi-ask-user-question@0.2.2'
+)) {
     & $pi install $package
     if ($LASTEXITCODE -ne 0) { throw "Pi package installation failed: $package" }
 }
 & node.exe (Join-Path $scriptDir 'pi-config/apply.mjs')
 if ($LASTEXITCODE -ne 0) { throw 'Pi configuration failed.' }
 
-$userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
-if ($prefix -notin ($userPath -split ';')) {
-    [Environment]::SetEnvironmentVariable('Path', (@($userPath, $prefix) | Where-Object { $_ }) -join ';', 'User')
-}
-if ($prefix -notin ($env:Path -split ';')) { $env:Path = "$env:Path;$prefix" }
-& $pi --version
-if ($LASTEXITCODE -ne 0) { throw 'Pi did not start.' }
 Write-Host 'Run pi in Windows Terminal, then /login to select a provider.'
