@@ -29,10 +29,15 @@ foreach ($package in @(
     'npm:pi-subagents@0.90.0'
     'npm:pi-web-access@0.48.0'
     'npm:@probabl/pi-ask-user-question@0.2.2'
+    'npm:@pi-plugins/fast-mode@0.2.1'
 )) {
     & $pi install $package
     if ($LASTEXITCODE -ne 0) { throw "Pi package installation failed: $package" }
 }
+& npm.cmd install --global hunkdiff
+if ($LASTEXITCODE -ne 0) { throw 'Hunk installation failed.' }
+& npx.cmd --yes skills add modem-dev/hunk -g --skill hunk-review -a pi --yes
+if ($LASTEXITCODE -ne 0) { throw 'Hunk review skill installation failed.' }
 & node.exe (Join-Path $scriptDir 'pi-config/apply.mjs')
 if ($LASTEXITCODE -ne 0) { throw 'Pi configuration failed.' }
 

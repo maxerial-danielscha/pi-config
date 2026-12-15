@@ -24,6 +24,9 @@ fi
 "$pi" install npm:pi-subagents@0.90.0
 "$pi" install npm:pi-web-access@0.48.0
 "$pi" install npm:@probabl/pi-ask-user-question@0.2.2
+"$pi" install npm:@pi-plugins/fast-mode@0.2.1
+npm install --global --prefix "$HOME/.local" hunkdiff
+npx --yes skills add modem-dev/hunk -g --skill hunk-review -a pi --yes
 node "$script_dir/pi-config/apply.mjs"
 
 printf 'Run pi, then /login in this Linux environment to select a provider.\n'
