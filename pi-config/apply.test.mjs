@@ -40,6 +40,7 @@ test("reconciles user resources and leaves projects and unrelated files alone", 
     ".agents/skills/hunk-review/SKILL.md",
     "custom-agent/skills/tdd/SKILL.md",
     "custom-agent/agents/notes.txt",
+    "custom-agent/extensions/other.js",
     "custom-agent/auth.json",
     "custom-agent/sessions/old.jsonl",
     "project/.agents/skills/extra/SKILL.md",
@@ -57,9 +58,13 @@ test("reconciles user resources and leaves projects and unrelated files alone", 
     assert.ok(!existsSync(link));
     for (const file of retained) assert.equal(readFileSync(path(file), "utf8"), "fixture\n", file);
   }
-  for (const file of ["themes/tokyo-night-border.json", "agents/tester.md", "prompts/parallel-work.md"]) {
+  for (const file of ["themes/tokyo-night-border.json", "agents/tester.md", "prompts/parallel-work.md", "extensions/final-reply-border.js"]) {
     assert.ok(existsSync(path(`custom-agent/${file}`)), file);
   }
+  assert.equal(
+    readFileSync(path("custom-agent/extensions/final-reply-border.js"), "utf8"),
+    readFileSync(new URL("final-reply-border.js", import.meta.url), "utf8"),
+  );
   const settings = JSON.parse(readFileSync(path("custom-agent/settings.json"), "utf8"));
   assert.ok(settings.skills.includes("+skills/hunk-review/SKILL.md"));
   assert.equal(settings.defaultModel, "custom");

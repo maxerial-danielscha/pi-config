@@ -67,6 +67,7 @@ const resources = [
   { dir: "themes", suffix: ".json", file: "tokyo-night-border.json" },
   { dir: "agents", suffix: ".md", file: "tester.md" },
   { dir: "prompts", suffix: ".md", file: "parallel-work.md" },
+  { dir: "extensions", file: "final-reply-border.js" },
 ];
 
 function entries(dir) {
@@ -98,7 +99,7 @@ for (const { dir, suffix, file } of resources) {
     const name = diskName(entry.name);
     if (name === file) {
       if (!entry.isFile()) throw new Error(`Expected a regular file at ${join(path, file)}`);
-    } else if (name.endsWith(suffix) && (entry.isFile() || entry.isSymbolicLink())) {
+    } else if (suffix && name.endsWith(suffix) && (entry.isFile() || entry.isSymbolicLink())) {
       obsolete.push({ path: join(path, entry.name) });
     }
   }
