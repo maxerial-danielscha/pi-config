@@ -1,6 +1,6 @@
 # pi-config
 
-A personal [Pi](https://pi.dev/) setup for Windows, WSL, and Linux. It installs the current Pi release and fixed versions of four Pi packages. It also configures the Tokyo Night theme, fresh contexts for subagents, and a short list of user skills.
+A personal [Pi](https://pi.dev/) setup for Windows, WSL, and Linux. It installs the current Pi release, fixed versions of four Pi packages, and `pi-lens` without a fixed version. It also configures the Tokyo Night theme, fresh contexts for subagents, and a short list of user skills.
 
 ## Install
 
@@ -52,4 +52,4 @@ git -C "$HOME\pi-config" pull --ff-only
 powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\pi-config\install.ps1"
 ```
 
-Pi itself is not pinned. Run `pi update` if you only want to update Pi. The setup scripts still install fixed versions of the Pi packages. Review third-party extension code before you change those versions or grant project trust. Extensions run with your account’s permissions.
+The setup scripts do not pin Pi or `pi-lens` to a fixed version. Review third-party extension code before you change package versions or grant project trust. Extensions run with your account’s permissions.

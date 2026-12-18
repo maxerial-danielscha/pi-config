@@ -30,6 +30,7 @@ foreach ($package in @(
     'npm:pi-web-access@0.48.0'
     'npm:@probabl/pi-ask-user-question@0.2.2'
     'npm:@pi-plugins/fast-mode@0.2.1'
+    'npm:pi-lens'
 )) {
     & $pi install $package
     if ($LASTEXITCODE -ne 0) { throw "Pi package installation failed: $package" }
